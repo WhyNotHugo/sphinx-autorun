@@ -1,5 +1,6 @@
 import sys
 from code import InteractiveInterpreter
+from contextlib import redirect_stderr
 
 
 def main():
@@ -28,4 +29,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # RunBlock prefers stderr over stdout, so keep the transcript together.
+    with redirect_stderr(sys.stdout):
+        main()

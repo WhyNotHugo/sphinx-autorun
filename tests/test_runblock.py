@@ -25,3 +25,17 @@ def test_console_runblock_with_empty_output(app: SphinxTestApp) -> None:
 def test_console_runblock_with_stdout(app: SphinxTestApp) -> None:
     app.build()
     assert _literal_texts(app) == ["$ echo hello\nhello\n"]
+
+
+@pytest.mark.sphinx("html", testroot="stdout", warningiserror=True)
+def test_pycon_exception_keeps_transcript(app: SphinxTestApp) -> None:
+    (app.srcdir / "index.rst").write_text(
+        "Title\n=====\n\n.. runblock:: pycon\n\n"
+        "   >>> 1 + 1\n   >>> 1 / 0\n   >>> 3 + 4\n",
+        encoding="utf-8",
+    )
+    app.build()
+    (text,) = _literal_texts(app)
+    assert text.startswith(">>> 1 + 1\n2\n>>> 1 / 0\nTraceback")
+    assert "ZeroDivisionError" in text
+    assert text.endswith(">>> 3 + 4\n7\n")
